@@ -7,4 +7,9 @@ nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:#fff;padding:
 dialog{width:min(600px,94vw);max-height:90vh;border:0;border-radius:12px;padding:12px}
 .m{position:sticky;top:0;padding:8px;color:#fff;background:#24A36A;z-index:2}.m.e{background:#D94B4B}.m:empty{display:none}
 .r{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center}</style></head><body>
-<div class="m" id="msg" role="status"></div><main id="app"></main><nav id="nav"></nav><dialog id="dlg"><div class="m" id="dm"></div><div id="body"></div><button class="s" id="x">بستن</button></dialog><script src="app.js"></script></body></html>
+<div class="m" id="msg" role="status"></div><main id="app"><p id="wait">در حال بارگذاری… (نسخهٔ ۱.۱)</p></main><nav id="nav"></nav><dialog id="dlg"><div class="m" id="dm"></div><div id="body"></div><button class="s" id="x">بستن</button></dialog><script>
+function fail(t){var m=document.getElementById('msg');m.className='m e';m.textContent='خطا: '+t}
+addEventListener('error',function(e){fail(e.target&&e.target.src?'فایل app.js پیدا نشد':(e.message+' | خط '+e.lineno))},true);
+addEventListener('unhandledrejection',function(e){fail(String(e.reason&&e.reason.message||e.reason))});
+setTimeout(function(){if(document.getElementById('wait'))fail('برنامه اجرا نشد. از این صفحه عکس بگیر و بفرست.')},9000);
+</script><script src="app.js"></script></body></html>

@@ -7,7 +7,7 @@ const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_
 const enc=o=>b64(new TextEncoder().encode(JSON.stringify(o))),dec=s=>JSON.parse(new TextDecoder().decode(un(s)));
 let db,tab=0,dirty=false,S={v:1,items:NAMES.map((n,i)=>({id:'i'+i,n,u:/ریل/.test(n)?'جفت':i<3?'بسته':'عدد',on:true})),projects:[],orders:[]};
 const req=r=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
-async function load(){const r=indexedDB.open('yaragh-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');db=await req(r);S=await req(db.transaction('s').objectStore('s').get('S'))||S}
+async function load(){const r=indexedDB.open('yaragh-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');db=await Promise.race([req(r),new Promise((_,n)=>setTimeout(()=>n(Error('پایگاه داده باز نشد؛ Safari را ببند و دوباره باز کن')),6000))]);S=await req(db.transaction('s').objectStore('s').get('S'))||S}
 const save=()=>new Promise((y,n)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'S');t.oncomplete=y;t.onabort=t.onerror=()=>{say('ذخیره انجام نشد',1);n(t.error)}});
 function calc(p,id){const os=S.orders.filter(o=>o.pid===p.id),need=p.need[id]||0;let bought=0,open=0;
  for(const o of os){const k=o.lines.findIndex(l=>l[0]===id);if(k<0)continue;if(o.status==='done')bought+=o.r.b[k];if(o.status==='open')open+=o.lines[k][3]}
@@ -51,5 +51,5 @@ function buyer(s){const o=dec(s),key='r-'+o.id,done=localStorage.getItem(key);$(
  $('#app').innerHTML=`<h2>فرم خرید یراق</h2><div class="c">${F.map((l,i)=>l+': '+esc(o.p[i])).join('<br>')}</div>`+(done?`<div class="c">ثبت شده و قفل است<input id="cd" readonly value="${done}"><button id="go">ارسال کد</button></div>`:B.map((l,i)=>`<input id="b${i}" placeholder="${l}">`).join('')+o.lines.map((l,k)=>`<div class="c">${esc(l[1])}: ${+l[3]} ${esc(l[2])}<input type="number" inputmode="numeric" min="0" id="q${k}" placeholder="تعداد خریداری‌شده"><label><input type="checkbox" id="n${k}" style="width:auto"> ناموجود</label></div>`).join('')+'<button id="ok">ثبت نهایی</button>');
  if(done){$('#go').onclick=()=>share(done);return}
  $('#ok').onclick=()=>{const na=o.lines.map((_,k)=>$('#n'+k).checked),b=na.map((x,k)=>x?0:$('#q'+k).value===''?-1:+$('#q'+k).value);if(b.some(q=>!Number.isInteger(q)||q<0))return say('برای هر قلم تعداد یا «ناموجود» را وارد کن',1);if(!confirm('پس از ثبت قابل تغییر نیست. ثبت شود؟'))return;const body=enc({id:o.id,b,na,info:B.map((_,i)=>$('#b'+i).value.trim())});localStorage.setItem(key,'YR1.'+body+'.'+fnv(body));buyer(s)}}
-(async()=>{const m=location.hash.match(/^#o=(.+)/);if(m)return buyer(m[1]);await load();navigator.storage?.persist?.();render()})().catch(()=>say('بارگذاری ناموفق: لینک ناقص است یا ذخیره‌سازی در دسترس نیست',1));
+(async()=>{const m=location.hash.match(/^#o=(.+)/);if(m)return buyer(m[1]);await load();navigator.storage?.persist?.();render()})().catch(e=>fail(e.message));
 window.onhashchange=()=>location.reload();navigator.serviceWorker?.register('sw.js');
