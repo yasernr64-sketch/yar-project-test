@@ -28,8 +28,9 @@ button.danger{background:linear-gradient(145deg,#fff1f1,#ffe4e4);color:#b52e3b;b
 @media(max-width:430px){main{padding:12px 11px calc(104px + env(safe-area-inset-bottom))}.dash-hero{min-height:158px;padding:18px 15px}.dash-hero h1{font-size:19px}.dash-hero p{font-size:12px}.hinge-art{left:12px;top:48px;transform:scale(.8) rotate(-25deg)}.dash-actions{grid-template-columns:1fr 1fr;gap:8px}.dash-actions .big,.ordcard{min-height:128px;padding:10px 7px;font-size:14px;aspect-ratio:1.1}.project-head>div{grid-template-columns:1fr}.actions{grid-template-columns:1fr}}
 @media print{body:before,nav,.ov,.m{display:none!important}}
 button,input,select,summary,label{touch-action:manipulation}textarea{font-size:16px}.m{pointer-events:none}body:has(.ov){overflow:hidden}
+.dash-actions{grid-template-columns:1fr!important}.dash-actions button{aspect-ratio:auto!important;min-height:92px!important}.dash-actions .ordcard{width:min(170px,100%)!important;aspect-ratio:1!important;min-height:0!important;justify-self:center}
 </style></head><body>
-<div class="m" id="msg" role="status"></div><main id="app"><p id="wait">در حال بارگذاری… (نسخهٔ ۳.۰)</p></main><nav id="nav"></nav><script>
+<div class="m" id="msg" role="status"></div><main id="app"><p id="wait">در حال بارگذاری… (نسخهٔ ۳.۲)</p></main><nav id="nav"></nav><script>
 function fail(t){var m=document.getElementById('msg');m.className='m e';m.textContent='خطا: '+t}
 addEventListener('error',function(e){fail(e.target&&e.target.src?'فایل app.js پیدا نشد':(e.message+' | خط '+e.lineno))},true);
 addEventListener('unhandledrejection',function(e){fail(String(e.reason&&e.reason.message||e.reason))});
